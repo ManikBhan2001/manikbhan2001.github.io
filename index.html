@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en-IE" data-role="soc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Manik Bhan: SOC analyst and IT support, Ireland</title>
+<meta name="description" content="Entry-level SOC analyst and IT support candidate in Ireland. MSc Cybersecurity Risk Management, Splunk detection lab, 150+ support queries resolved. Available on one week's notice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manik Bhan: SOC analyst and IT support, Ireland">
+<meta property="og:description" content="MSc Cybersecurity Risk Management, Splunk detection lab, 150+ support queries resolved. Available on one week's notice.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="#main">Manik Bhan</a>
+  <nav aria-label="Sections">
+    <a href="#projects">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="headline">
+  <div class="intro">
+    <fieldset class="switch">
+      <legend>I'm hiring for</legend>
+      <label><input type="radio" name="role" value="soc" id="role-soc" checked><span>SOC analyst</span></label>
+      <label><input type="radio" name="role" value="it" id="role-it"><span>IT support</span></label>
+    </fieldset>
+
+    <h1 id="headline">
+      <span data-for="soc">Entry-level SOC analyst, ready to start in one week</span>
+      <span data-for="it">IT support technician, ready to start in one week</span>
+    </h1>
+
+    <p class="lead" data-for="soc">I have an MSc in Cybersecurity Risk Management and a home lab where I simulate attacks and write Splunk alerts to catch them. I'm looking for my first full-time job in a security operations team.</p>
+    <p class="lead" data-for="it">I have a degree in computer applications, an MSc in cybersecurity, and a year of remote support work where I resolved 150+ data-protection and policy queries. In my current job I set up system logins for new starters.</p>
+
+    <p class="actions">
+      <a class="btn" data-for="soc" href="Manik_Bhan_CV_SOC_Analyst.pdf" download>Download CV (PDF)</a>
+      <a class="btn" data-for="it" href="Manik_Bhan_CV_IT_Support.pdf" download>Download CV (PDF)</a>
+      <a class="btn plain" href="mailto:manikbhan01@gmail.com">Email me</a>
+      <a class="btn plain" href="https://www.linkedin.com/in/manik-bhan" rel="noopener">LinkedIn</a>
+    </p>
+
+    <dl class="facts">
+      <div><dt>Location</dt><dd>Ireland, on site or remote</dd></div>
+      <div><dt>Right to work</dt><dd>Eligible to work full-time in Ireland</dd></div>
+      <div><dt>Studying for</dt><dd>CompTIA Security+</dd></div>
+    </dl>
+  </div>
+
+  <div class="demo" id="demo">
+    <h2>Which of these is an attack?</h2>
+    <p>One hour of sign-ins on five accounts. Choose how many failures in five minutes should raise an alert.</p>
+    <div class="plot"><svg id="plot" role="img" aria-label="Timeline of successful and failed sign-ins for five accounts between 09:00 and 10:00"></svg></div>
+    <p class="key"><span class="k-fail">Failed</span><span class="k-ok">Signed in</span><span class="k-alert">Alert raised</span></p>
+    <label class="slide" for="limit">Alert after <output id="limit-out" for="limit">10</output> failed sign-ins in 5 minutes</label>
+    <input type="range" id="limit" min="2" max="40" value="10">
+    <div class="result" id="result" aria-live="polite"></div>
+    <p class="small">Sample data made for this page, not real logs.</p>
+    <noscript><p>This demo needs JavaScript. The rest of the page works without it.</p></noscript>
+  </div>
+</section>
+
+<section class="band dark" aria-labelledby="same-log">
+  <h2 id="same-log">The same log line can be a helpdesk ticket or a break-in</h2>
+  <div class="cases">
+    <table>
+      <thead><tr><th scope="col">What the log shows</th><th scope="col" class="c-it">What IT support does</th><th scope="col" class="c-soc">What a SOC analyst does</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row"><b>Mistyped password</b> reception-01 fails 4 times in under a minute, then signs in.</th>
+          <td class="c-it" data-l="IT support">Nothing, unless it keeps happening. Then offer a password reset.</td>
+          <td class="c-soc" data-l="SOC analyst">Close it as a false positive. If it raised an alert, the limit is too low.</td>
+        </tr>
+        <tr>
+          <th scope="row"><b>Old saved password</b> warehouse-04 fails every 50 seconds, all hour, from one device.</th>
+          <td class="c-it" data-l="IT support">Find the phone or mapped drive still using the old password and update it.</td>
+          <td class="c-soc" data-l="SOC analyst">Mark it low priority and pass it to IT support with the device address.</td>
+        </tr>
+        <tr>
+          <th scope="row"><b>Password guessing</b> svc-backup fails 50 times in under six minutes from an outside address, then signs in.</th>
+          <td class="c-it" data-l="IT support">Don't just reset it. Send it to security straight away.</td>
+          <td class="c-soc" data-l="SOC analyst">Record the evidence, escalate, and check what the account did after 09:37.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="rule">
+      <h3>The alert as a Splunk search</h3>
+<pre tabindex="0" aria-label="Splunk search"><code>index=wineventlog EventCode=4625
+| bin _time span=5m
+| stats count AS failures
+    BY _time, user, src_ip
+| where failures >= <b id="spl-limit">10</b></code></pre>
+      <p>Windows records each failed sign-in as event 4625. The pattern maps to <a href="https://attack.mitre.org/techniques/T1110/" rel="noopener">MITRE ATT&amp;CK T1110, Brute Force</a>. The number follows the slider above.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="projects" aria-labelledby="h-projects">
+  <h2 id="h-projects">Labs and projects</h2>
+  <article class="first">
+    <div>
+      <h3>SOC home lab</h3>
+      <p class="meta">Independent lab, 2025</p>
+      <p class="tools">Splunk, Windows, Linux, MITRE ATT&amp;CK</p>
+    </div>
+    <ul>
+      <li>Built Windows and Linux virtual machines, ran brute-force sign-in attacks against them and collected the logs in Splunk.</li>
+      <li>Wrote and tested Splunk alert rules mapped to MITRE ATT&amp;CK.</li>
+      <li>Traced each simulated attack through the authentication logs and wrote up every investigation.</li>
+    </ul>
+  </article>
+  <div class="grid">
+    <article>
+      <h3>Phishing analysis labs</h3>
+      <p class="meta">TryHackMe, 2025</p>
+      <p>Analysed phishing emails, message headers and suspicious attachments. Recorded the indicators of compromise and the first-line response I'd recommend for each.</p>
+    </article>
+    <article>
+      <h3>Network and web security lab</h3>
+      <p class="meta">Kali Linux, Debian, VirtualBox</p>
+      <p>Scanned my own lab hosts and a WordPress test site with Nmap, WPScan and Hydra, then hardened the firewall.</p>
+    </article>
+    <article>
+      <h3>Cyber risk framework for small businesses</h3>
+      <p class="meta">MSc final project, 2024 to 2025</p>
+      <p>Combined Zero Trust with cyber insurance. Produced risk registers and a prioritised fix list, checked against ISO 27001, NIST CSF, GDPR, NIS2, DORA and PCI DSS.</p>
+    </article>
+    <article>
+      <h3>ARTEX: emerging AI threats</h3>
+      <p class="meta">Vrax working project, Nov to Dec 2026</p>
+      <p>Researched how attackers are starting to use AI, organised the techniques against MITRE ATT&amp;CK and noted what defenders could look for.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="experience" aria-labelledby="h-exp">
+  <h2 id="h-exp">Experience</h2>
+  <article class="job">
+    <p class="when">Sep to Dec 2026</p>
+    <div>
+      <h3>Volunteer, cyber threat intelligence</h3>
+      <p class="meta">Vrax, remote</p>
+    </div>
+    <ul>
+      <li>Researched and documented attacker behaviour, mapped to MITRE ATT&amp;CK.</li>
+      <li>Followed access-control, MFA and confidentiality procedures, with findings sent for review.</li>
+    </ul>
+  </article>
+  <article class="job">
+    <p class="when">Apr 2025 to now</p>
+    <div>
+      <h3>Customer Service Manager</h3>
+      <p class="meta">Entain / Ladbrokes, Dublin, part-time</p>
+    </div>
+    <ul>
+      <li>Run day-to-day shop operations in a regulated gaming business, including cash and compliance procedures.</li>
+      <li>Handle customer escalations, and set up system logins for new team members.</li>
+    </ul>
+  </article>
+  <article class="job">
+    <p class="when">Jan to Dec 2025</p>
+    <div>
+      <h3>Cybersecurity and Technical Support Analyst</h3>
+      <p class="meta">Ultimate Over, remote</p>
+    </div>
+    <ul>
+      <li>Resolved <strong>150+ data-protection and policy queries</strong>, escalating the complex ones.</li>
+      <li>Completed <strong>10+ policy and compliance audits</strong>: reviewed evidence, documented gaps and tracked the fixes.</li>
+      <li>Kept decision records with owners, deadlines and outcomes, ready for audit.</li>
+    </ul>
+  </article>
+  <article class="job">
+    <p class="when">May 2025</p>
+    <div>
+      <h3>Cybersecurity Summer School Trainee</h3>
+      <p class="meta">Centripetal, Galway</p>
+    </div>
+    <ul>
+      <li>Reviewed logs and evidence across <strong>15 security investigations</strong> and threat-intelligence simulations.</li>
+      <li>Documented the findings, timelines and likely root causes.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="band" id="skills" aria-labelledby="h-skills">
+  <h2 id="h-skills">Skills, and where I've used them</h2>
+  <div class="cols">
+    <div>
+      <h3>At work and volunteering</h3>
+      <ul class="plainlist">
+        <li>Handling queries and escalations</li>
+        <li>Setting up logins for new starters</li>
+        <li>Compliance audits and evidence review</li>
+        <li>GDPR and data-protection questions</li>
+        <li>Threat research with MITRE ATT&amp;CK</li>
+        <li>Clear written records and handovers</li>
+        <li>Microsoft 365 and Excel</li>
+      </ul>
+    </div>
+    <div>
+      <h3>In labs and my MSc</h3>
+      <ul class="plainlist">
+        <li>Splunk searches, alerts and log analysis</li>
+        <li>Phishing and email header analysis</li>
+        <li>Windows Server and Active Directory</li>
+        <li>DNS, DHCP and TCP/IP</li>
+        <li>Linux, VMware and VirtualBox</li>
+        <li>Nmap, Nessus, WPScan and Hydra</li>
+        <li>ISO 27001, NIST CSF, NIS2, DORA, PCI DSS</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Education and certificates</h3>
+      <ul class="plainlist">
+        <li><strong>MSc Cybersecurity Risk Management</strong><br>University of Galway, 2024 to 2025</li>
+        <li><strong>Bachelor of Computer Applications</strong><br>Chitkara University, India, 2020 to 2023</li>
+        <li><strong>Google Cybersecurity Professional Certificate</strong></li>
+        <li><strong>Google Technical Support Fundamentals</strong></li>
+        <li><strong>CompTIA Security+</strong><br>Studying for it now</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="band contact" id="contact">
+  <h2>Hiring for a SOC or IT support team?</h2>
+  <p>Send me the job and a time that suits you. I can start on one week's notice.</p>
+  <p class="mail"><a href="mailto:manikbhan01@gmail.com">manikbhan01@gmail.com</a></p>
+  <p class="actions">
+    <a class="btn" data-for="soc" href="Manik_Bhan_CV_SOC_Analyst.pdf" download>Download CV (PDF)</a>
+    <a class="btn" data-for="it" href="Manik_Bhan_CV_IT_Support.pdf" download>Download CV (PDF)</a>
+    <a class="btn plain" href="https://www.linkedin.com/in/manik-bhan" rel="noopener">LinkedIn</a>
+  </p>
+  <p class="small">This site sets no cookies and has no trackers.</p>
+</footer>
+</body>
+</html>
