@@ -49,6 +49,8 @@
     const css = getComputedStyle(root);
     const ink = css.getPropertyValue('--ink').trim();
     const signal = css.getPropertyValue('--signal').trim();
+    const bg = css.getPropertyValue('--bg').trim() || '#0b1016';
+    const muted = css.getPropertyValue('--muted').trim() || ink;
 
     const left = 104;
     const right = 14;
@@ -63,20 +65,20 @@
       const top = i * row;
       const mid = top + row / 2;
       const tick = row * 0.27;
-      add(svg, 'line', { x1: 0, x2: width, y1: top + row, y2: top + row, stroke: ink, 'stroke-opacity': 0.35 });
+      add(svg, 'line', { x1: 0, x2: width, y1: top + row, y2: top + row, stroke: ink, 'stroke-opacity': 0.18 });
       add(svg, 'text', { x: 0, y: mid + 5, fill: ink, 'font-weight': account.peak >= limit ? 700 : 400 }, account.name);
 
       account.counts.forEach((count, bin) => {
         if (count >= limit) {
-          add(svg, 'rect', { x: x(bin * WINDOW), y: top + 3, width: x(WINDOW) - x(0) + 0.5, height: row - 6, fill: ink });
+          add(svg, 'rect', { x: x(bin * WINDOW), y: top + 3, width: x(WINDOW) - x(0) + 0.5, height: row - 6, fill: signal });
         }
       });
       for (const t of account.fail) {
         const inAlert = account.counts[Math.floor(t / WINDOW)] >= limit;
-        add(svg, 'line', { x1: x(t), x2: x(t), y1: mid - tick, y2: mid + tick, stroke: inAlert ? signal : ink, 'stroke-width': inAlert || width < 480 ? 1 : 2 });
+        add(svg, 'line', { x1: x(t), x2: x(t), y1: mid - tick, y2: mid + tick, stroke: inAlert ? bg : ink, 'stroke-width': inAlert || width < 480 ? 1.4 : 2 });
       }
       for (const t of account.ok) {
-        add(svg, 'circle', { cx: x(t), cy: mid, r: 5.5, fill: '#fff', stroke: ink, 'stroke-width': 2 });
+        add(svg, 'circle', { cx: x(t), cy: mid, r: 5.5, fill: bg, stroke: ink, 'stroke-width': 2 });
       }
     });
 
@@ -84,7 +86,7 @@
     for (const minute of labels) {
       const anchor = minute === 0 ? 'start' : minute === 60 ? 'end' : 'middle';
       const label = minute === 60 ? '10:00' : `09:${String(minute).padStart(2, '0')}`;
-      add(svg, 'text', { x: minute === 60 ? width : x(minute * 60), y: height - 6, 'text-anchor': anchor, fill: ink }, label);
+      add(svg, 'text', { x: minute === 60 ? width : x(minute * 60), y: height - 6, 'text-anchor': anchor, fill: muted }, label);
     }
   }
 
