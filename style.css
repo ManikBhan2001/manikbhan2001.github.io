@@ -110,6 +110,28 @@ article ul { padding-left: 1.1em; display: grid; gap: 8px; }
 .first .meta { color: var(--ink); }
 .first .tools { margin-top: 14px; font-weight: 600; }
 .first ul { font-size: 18px; }
+.readmore { margin-top: 14px; }
+.readmore a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+/* Lab write-up page */
+.doc { max-width: 880px; margin: 0 auto; }
+.lede { font-size: 19px; max-width: 64ch; }
+.doc figure { margin: 0; }
+.doc figure img { width: 100%; height: auto; display: block; border: 2px solid var(--ink); }
+.doc figcaption { font-size: 14px; color: var(--soft); margin-top: 8px; }
+.doc h2 { margin-top: 10px; }
+.doc h3 { margin: 28px 0 8px; font-size: 20px; }
+.doc > p { max-width: 68ch; margin-bottom: 14px; }
+.doc > ul { max-width: 68ch; padding-left: 1.1em; display: grid; gap: 8px; margin-bottom: 14px; }
+.doc .mt { margin-top: 28px; }
+.steps { display: grid; gap: 0; counter-reset: s; max-width: 68ch; padding: 0; margin-bottom: 14px; }
+.steps li { list-style: none; padding: 14px 0 14px 46px; border-top: 1px solid var(--line); position: relative; }
+.steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 12px; width: 30px; height: 30px; background: var(--ink); color: #fff; font: 700 15px/30px var(--head); text-align: center; }
+.tag { display: inline-block; background: var(--signal); color: var(--ink); font-weight: 600; font-size: 13px; padding: 2px 8px; margin-bottom: 10px; }
+.note { border-left: 4px solid var(--signal); background: #fff9e6; color: var(--ink); padding: 12px 16px; margin: 16px 0; font-size: 15px; max-width: 68ch; }
+.finding { background: var(--ink); color: #fff; padding: 22px 24px; margin: 20px 0; font-size: 18px; }
+.finding b { color: var(--signal); }
+.back { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); }
 .grid article { padding: 26px 0; border-bottom: 1px solid var(--line); }
 .grid article:nth-last-child(-n+2) { border-bottom: 0; padding-bottom: 0; }

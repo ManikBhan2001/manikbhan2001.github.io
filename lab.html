@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SOC lab: brute-force detection</title>
+<meta name="description" content="Manik Bhan's SOC home lab: generating Windows 4625 sign-in failures, ingesting them into Splunk, and writing a detection that catches a password-guessing attack (MITRE ATT&CK T1110).">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="name" href="index.html">Manik Bhan</a>
+  <nav aria-label="Sections">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="doc band">
+  <p class="tag">SOC home lab · detection engineering</p>
+  <h1>Catching a password-guessing attack in Splunk</h1>
+  <p class="lede">I generated real Windows sign-in logs on my own machine, loaded them into Splunk, and wrote a detection that separates a password-guessing attack from an ordinary typo. Here is exactly how, with the results.</p>
+
+  <div class="finding">
+    The detection flagged <b>lab-svc</b> after <b>8 failed sign-ins in under 5 minutes followed by a success</b> &mdash; "compromise likely, password guessed" &mdash; while the account that just had two typos was correctly ignored.
+  </div>
+
+  <figure>
+    <img src="splunk-detection.jpg" alt="Splunk statistics table: account lab-svc, 8 failures, 1 success, assessment 'compromise likely - password guessed'" width="1280" height="720">
+    <figcaption>The detection in Splunk. One row returned: the account that was attacked. Run over the last 24 hours.</figcaption>
+  </figure>
+
+  <h2>What I built</h2>
+  <p>A self-contained security operations lab on one Windows 11 machine, with Splunk Enterprise running on Ubuntu (WSL) as the SIEM. No cloud, no third-party data &mdash; every event here was produced and collected locally.</p>
+  <ul class="steps">
+    <li>Created two throwaway local accounts: <strong>lab-svc</strong> (standing in for a service account) and <strong>lab-user</strong> (an ordinary user).</li>
+    <li>Produced a bounded set of sign-ins: 8 wrong passwords then one correct one against lab-svc; 2 wrong then one correct against lab-user.</li>
+    <li>Collected the resulting Windows Security events &mdash; <strong>4625</strong> (failed logon) and <strong>4624</strong> (successful logon) &mdash; and loaded them into Splunk under their own index.</li>
+    <li>Wrote and tested a detection, then saved it as a scheduled alert that runs every 5 minutes.</li>
+  </ul>
+
+  <h2>The data</h2>
+  <p>Twelve events, all interactive logons (Logon Type 2) on host MANIKOMEN. The burst is obvious once it is in one place: eight failures against lab-svc inside four seconds, then a success.</p>
+  <figure>
+    <img src="splunk-events.jpg" alt="Splunk events table listing 12 Windows sign-in events with EventID 4625 and 4624, account, logon type and host" width="1280" height="720">
+    <figcaption>The raw Windows sign-in events in Splunk, newest sort. 4625 = failure, 4624 = success.</figcaption>
+  </figure>
+
+  <h2>The detection</h2>
+  <p>The idea a SOC analyst works from: many failures against one account in a short window is suspicious; many failures <em>followed by a success</em> is worse, because the password may have been guessed. This counts failures and successes per account in 5-minute windows and only keeps accounts over a threshold.</p>
+<pre tabindex="0" aria-label="Splunk detection search"><code>index=authlab
+| bin _time span=5m
+| stats count(eval(Outcome="Failure")) AS failures
+        count(eval(Outcome="Success")) AS successes
+        values(SourceIP) AS source_ip
+        BY _time, Account
+| where failures &gt;= 5
+| eval assessment=if(successes&gt;0,
+    "compromise likely - password guessed",
+    "brute-force attempt")</code></pre>
+  <ul>
+    <li><strong>lab-svc</strong> &rarr; 8 failures, 1 success &rarr; flagged, "compromise likely". Caught.</li>
+    <li><strong>lab-user</strong> &rarr; 2 failures &rarr; below the threshold of 5 &rarr; not flagged. No false alarm.</li>
+  </ul>
+  <p>Windows logs event 4625 for every failed sign-in; the pattern maps to <strong>MITRE ATT&amp;CK T1110, Brute Force</strong>. I saved the search as a scheduled alert so it would fire on its own whenever a new burst appears.</p>
+
+  <div class="note">
+    <strong>Being straight about the lab.</strong> Because everything ran on one machine, the source address on these events is local rather than a remote attacker's IP, and the volume is small by design. The point was to practise the workflow end to end &mdash; generate telemetry, get it into a SIEM, write and tune a detection, and read the result &mdash; not to reproduce a real breach. I also noted two defences already active on the host: account lockout at 10 attempts, and the Windows 11 SMB 2-second rate limiter.
+  </div>
+
+  <h2>What this shows</h2>
+  <ul>
+    <li>I can go from raw Windows logs to a working SIEM detection, and explain every line of the search.</li>
+    <li>I think about <strong>false positives</strong>: the threshold is there so a user mistyping their password twice doesn't page an analyst.</li>
+    <li>I understand the difference between a failed-login burst and a likely compromise, and what a first-line analyst does next: save the evidence, escalate, and check what the account did after the success.</li>
+  </ul>
+
+  <p class="mt"><a class="back" href="index.html">&larr; Back to the rest of my work</a></p>
+</main>
+</body>
+</html>

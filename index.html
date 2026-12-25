@@ -114,11 +114,12 @@
       <h3>SOC home lab</h3>
       <p class="meta">Independent lab, 2025</p>
       <p class="tools">Splunk, Windows, Linux, MITRE ATT&amp;CK</p>
+      <p class="readmore"><a href="lab.html">Read the full write-up &rarr;</a></p>
     </div>
     <ul>
-      <li>Built Windows and Linux virtual machines, ran brute-force sign-in attacks against them and collected the logs in Splunk.</li>
-      <li>Wrote and tested Splunk alert rules mapped to MITRE ATT&amp;CK.</li>
-      <li>Traced each simulated attack through the authentication logs and wrote up every investigation.</li>
+      <li>Generated real Windows sign-in logs (events 4625 and 4624) and collected them in Splunk running on Linux.</li>
+      <li>Wrote and tuned a detection for password-guessing, mapped to MITRE ATT&amp;CK T1110, and saved it as a scheduled alert.</li>
+      <li>Separated a real attack from an ordinary password typo using a per-account threshold, and documented the result.</li>
     </ul>
   </article>
   <div class="grid">
