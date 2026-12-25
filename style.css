@@ -133,7 +133,7 @@ article ul { padding-left: 1.1em; display: grid; gap: 8px; color: #c4d0db; }
 .job strong { color: var(--ink); }
 
 /* Skills */
-.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 4vw, 64px); }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 44px); }
 .cols h3 { color: var(--cyan); font-family: var(--mono); font-size: 15px; text-transform: uppercase; letter-spacing: .5px; }
 .plainlist { list-style: none; padding: 0; margin-top: 12px; }
 .plainlist li { padding: 9px 0; border-top: 1px solid var(--line); color: #c4d0db; }
@@ -174,6 +174,7 @@ article ul { padding-left: 1.1em; display: grid; gap: 8px; color: #c4d0db; }
 
 @media (max-width: 1020px) {
   .hero, .cases { grid-template-columns: minmax(0, 1fr); }
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .intro { padding-right: var(--gutter); }
   .demo { padding-left: var(--gutter); border-left: 0; border-top: 1px solid var(--line); }
 }
@@ -181,7 +182,7 @@ article ul { padding-left: 1.1em; display: grid; gap: 8px; color: #c4d0db; }
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .top { position: static; }
-  .first, .grid, .cols, .job { grid-template-columns: minmax(0, 1fr); }
+  .first, .grid, .job { grid-template-columns: minmax(0, 1fr); }
   .grid article:nth-last-child(2) { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
   .switch legend { float: none; width: 100%; margin-bottom: 6px; }
   .plot svg { height: 270px; }
@@ -191,6 +192,10 @@ article ul { padding-left: 1.1em; display: grid; gap: 8px; color: #c4d0db; }
   tbody th, td, th + * { display: block; width: auto; padding: 0; border: 0; }
   td::before { content: attr(data-l); display: block; font: 600 12px/1.5 var(--mono); text-transform: uppercase; color: var(--muted); }
   html[data-role="it"] tbody .c-it, html[data-role="soc"] tbody .c-soc { padding: 10px 12px; }
+}
+
+@media (max-width: 560px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 420px) {
